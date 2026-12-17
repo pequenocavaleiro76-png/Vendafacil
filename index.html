@@ -3,62 +3,73 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Venda Fácil - Pacotes MB</title>
-<link rel="manifest" href="manifest.json">
+<title>VendaFacil - MB Barato</title>
 <style>
-body{font-family:Arial;background:#f2f2f2;margin:0;padding:10px}
-h1{text-align:center;color:#00a651;margin:10px 0 5px}
-.sub{text-align:center;color:#666;margin:0 0 10px}
-.tabs{display:flex;gap:8px;justify-content:center;margin:10px 0;position:sticky;top:0;background:#f2f2f2;padding:8px 0;z-index:10}
-.tabs button{border:none;padding:10px 18px;border-radius:20px;font-weight:bold;background:#ddd;cursor:pointer}
-.tabs button.active{background:#00a651;color:#fff}
-.card{background:#fff;border-radius:12px;padding:12px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px #0001}
-.card b{font-size:18px}
-.card span{color:#00a651;font-weight:bold;font-size:17px}
-.card small{color:#888}
-.btns{display:flex;gap:8px}
-.btns a{text-decoration:none;color:#fff;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:14px}
-.sms{background:#2563eb}.wa{background:#22c55e}
-.footer{text-align:center;color:#777;margin:15px 0;font-size:13px}
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
+h1{text-align:center;color:#16a34a}
+.card{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+h2{color:#111;margin:0 0 10px}
+.pacote{display:flex;justify-content:space-between;padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px 0;cursor:pointer}
+.pacote.sel{background:#dcfce7;border-color:#16a34a;font-weight:bold}
+button{width:100%;background:#16a34a;color:#fff;border:0;padding:14px;border-radius:10px;font-size:17px;font-weight:bold}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+.paga{background:#fef9c3;padding:12px;border-radius:8px;margin:10px 0;text-align:center;font-weight:bold}
 </style>
 </head>
 <body>
-<h1>📱 Venda Fácil</h1>
-<p class="sub">Pacotes MB - Vodacom</p>
-<div class="tabs">
-<button class="active" onclick="show('diario',this)">DIÁRIO</button>
-<button onclick="show('semanal',this)">SEMANAL</button>
-<button onclick="show('mensal',this)">MENSAL</button>
+<h1>🌐 VendaFacil</h1>
+<p style="text-align:center">MB Barato - Rápido e Seguro</p>
+
+<div class="card">
+<h2>1. Escolhe o pacote</h2>
+<div id="lista"></div>
 </div>
 
-<div id="diario"></div>
-<div id="semanal" style="display:none"></div>
-<div id="mensal" style="display:none"></div>
-
-<p class="footer">Escolhe o pacote e clica SMS ou WhatsApp<br>Pagamento via M-Pesa / e-Mola</p>
+<div class="card">
+<h2>2. Paga</h2>
+<div class="paga">
+Paga <span id="valor">-</span> MT para:<br>
+M-Pesa: 851445655<br>
+e-Mola: 875810690<br>
+<small id="pacoteSel">Escolhe um pacote em cima</small>
+</div>
+<label>Número que pagou:</label>
+<input id="pagou" placeholder="Ex: 841234567" type="tel">
+<label>Número para receber MB:</label>
+<input id="recebe" placeholder="Ex: 841234567" type="tel">
+<button onclick="enviar()">JÁ PAGUEI ✅</button>
+<p id="msg" style="text-align:center"></p>
+</div>
 
 <script>
-const diario=[[400,10],[500,13],[600,15],[800,20],[1000,25],[1200,30],[1400,35],[1600,40],[1800,46],[2000,50],[2000,55],[2400,60],[2600,65],[2800,70],[3000,75],[3200,80],[3400,85],[3600,90],[3800,96],[4000,100],[4500,110],[4900,120],[5300,130],[5700,140],[6100,150],[6500,160],[6900,170],[7300,180],[7700,190],[8100,200],[8600,210],[9000,220],[9400,230],[9800,240],[10240,250]];
-const semanal=[["600MB",18,"7 dias"],["1.5GB",47,"7 dias"],["3.2GB",95,"7 dias"],["6.5GB",190,"7 dias"]];
-const mensal=[["3GB",95,"30 dias"],["6.2GB",190,"30 dias"],["16.2GB",470,"30 dias"],["32.5GB",960,"30 dias"],["49.8GB",1440,"30 dias"],["66.6GB",1920,"30 dias"],["100GB",2880,"30 dias"]];
-
-function card(nome,preco,validade){
-let msg=encodeURIComponent('Olá Venda Fácil, quero comprar '+nome+' por '+preco+'MT');
-return `<div class="card"><div><b>🌐 ${nome}</b><br><span>${preco}MT</span> <small>${validade}</small></div><div class="btns"><a class="sms" href="sms:+258851445655?body=${msg}">SMS</a><a class="wa" href="https://wa.me/258851445655?text=${msg}">WA</a></div></div>`;
+const PRECOS = {"400MB Diario":10,"560MB Diario":14,"600MB Diario":15,"800MB Diario":20,"920MB Diario":23,"1024MB Diario":25,"1250MB Diario":30,"1400MB Diario":35,"1630MB Diario":40,"1800MB Diario":46,"2048MB Diario":50,"2200MB Diario":55,"2400MB Diario":60,"2600MB Diario":65,"2800MB Diario":70,"3072MB Diario":75,"3200MB Diario":80,"3400MB Diario":85,"3600MB Diario":90,"3800MB Diario":96,"4096MB Diario":100,"4500MB Diario":110,"5120MB Diario":125,"5300MB Diario":130,"5700MB Diario":140,"6140MB Diario":150,"6500MB Diario":160,"6900MB Diario":170,"7300MB Diario":180,"7700MB Diario":190,"8200MB Diario":200,"8600MB Diario":210,"9000MB Diario":220,"9430MB Diario":230,"9800MB Diario":240,"10240MB Diario":250,"600MB Semanal":18,"1.5GB Semanal":47,"3.2GB Semanal":95,"6.5GB Semanal":190,"3GB Mensal":95,"6.2GB Mensal":190,"16.2GB Mensal":470,"32.5GB Mensal":960,"49.8GB Mensal":1440,"66.6GB Mensal":1920,"100GB Mensal":2880};
+let escolhido = "";
+const lista = document.getElementById("lista");
+for(let k in PRECOS){
+  let d = document.createElement("div");
+  d.className="pacote";
+  d.innerHTML=`<span>${k}</span><b>${PRECOS[k]} MT</b>`;
+  d.onclick=()=>{
+    document.querySelectorAll(".pacote").forEach(e=>e.classList.remove("sel"));
+    d.classList.add("sel");
+    escolhido=k;
+    document.getElementById("valor").innerText=PRECOS[k];
+    document.getElementById("pacoteSel").innerText="Pacote: "+k;
+  };
+  lista.appendChild(d);
 }
-let h=''; diario.forEach(p=>{h+=card(p[0]+'MB',p[1],'Diário')});
-document.getElementById('diario').innerHTML=h;
-h=''; semanal.forEach(p=>{h+=card(p[0],p[1],p[2])});
-document.getElementById('semanal').innerHTML=h;
-h=''; mensal.forEach(p=>{h+=card(p[0],p[1],p[2])});
-document.getElementById('mensal').innerHTML=h;
-
-function show(id,btn){
-['diario','semanal','mensal'].forEach(x=>document.getElementById(x).style.display=x==id?'block':'none');
-document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
-btn.classList.add('active');
+async function enviar(){
+  let pagou=document.getElementById("pagou").value.trim();
+  let recebe=document.getElementById("recebe").value.trim();
+  if(!escolhido){alert("Escolhe um pacote!");return;}
+  if(pagou.length<9||recebe.length<9){alert("Escreve os 2 números!");return;}
+  document.getElementById("msg").innerText="A enviar... aguarda";
+  try{
+    let r=await fetch("https://vendafacil-api1.onrender.com/api/criar-pedido",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({numero_pagou:pagou,numero_recebe:recebe,pacote:escolhido})});
+    let j=await r.json();
+    document.getElementById("msg").innerText="✅ Pedido recebido! Paga "+PRECOS[escolhido]+" MT para 851445655 / 875810690 e aguarda confirmação. Vamos enviar "+escolhido+" para "+recebe;
+  }catch(e){document.getElementById("msg").innerText="Erro de rede, tenta de novo";}
 }
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 </script>
 </body>
 </html>
