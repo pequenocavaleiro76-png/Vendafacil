@@ -3,63 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VENDA FACIL - MB BARATO</title>
+<title>Venda Fácil - Pacotes MB</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#25D366">
-<link rel="apple-touch-icon" href="icon.png">
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#000;color:#fff;text-align:center}
-header{background:#25D366;color:#000;padding:20px;font-weight:bold;font-size:22px}
-.hero{padding:25px 15px}
-.hero h1{font-size:28px;margin:10px 0}
-.hero p{color:#ccc}
-.btn{display:block;background:#25D366;color:#000;text-decoration:none;padding:15px;margin:12px 20px;border-radius:12px;font-weight:bold;font-size:18px}
-.card{background:#111;border:1px solid #333;margin:12px 20px;padding:18px;border-radius:15px}
-.card h2{margin:0;color:#25D366}
-.card p{font-size:20px;font-weight:bold}
-.card a{display:block;background:#fff;color:#000;text-decoration:none;padding:12px;border-radius:10px;font-weight:bold;margin-top:10px}
-footer{padding:20px;color:#888;font-size:13px}
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:10px}
+h1{text-align:center;color:#00a651;margin:10px 0 5px}
+.sub{text-align:center;color:#666;margin:0 0 10px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:10px 0;position:sticky;top:0;background:#f2f2f2;padding:8px 0;z-index:10}
+.tabs button{border:none;padding:10px 18px;border-radius:20px;font-weight:bold;background:#ddd;cursor:pointer}
+.tabs button.active{background:#00a651;color:#fff}
+.card{background:#fff;border-radius:12px;padding:12px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px #0001}
+.card b{font-size:18px}
+.card span{color:#00a651;font-weight:bold;font-size:17px}
+.card small{color:#888}
+.btns{display:flex;gap:8px}
+.btns a{text-decoration:none;color:#fff;padding:9px 14px;border-radius:8px;font-weight:bold;font-size:14px}
+.sms{background:#2563eb}.wa{background:#22c55e}
+.footer{text-align:center;color:#777;margin:15px 0;font-size:13px}
 </style>
 </head>
 <body>
-<header>VENDA FÁCIL 🔥 MB BARATO</header>
-
-<div class="hero">
-<h1>MB Barato, Entrega em 5 Min!</h1>
-<p>M-Pesa: 851445655<br>Paga, manda comprovativo e recebe já!</p>
-<a class="btn" href="https://wa.me/258851445655?text=Olá! Quero comprar MB no Venda Fácil">💬 COMPRAR NO WHATSAPP</a>
+<h1>📱 Venda Fácil</h1>
+<p class="sub">Pacotes MB - Vodacom</p>
+<div class="tabs">
+<button class="active" onclick="show('diario',this)">DIÁRIO</button>
+<button onclick="show('semanal',this)">SEMANAL</button>
+<button onclick="show('mensal',this)">MENSAL</button>
 </div>
 
-<div class="card">
-<h2>1GB</h2>
-<p>95 MT</p>
-<a href="https://wa.me/258851445655?text=Olá! Quero 1GB - 95MT">COMPRAR 1GB</a>
-</div>
+<div id="diario"></div>
+<div id="semanal" style="display:none"></div>
+<div id="mensal" style="display:none"></div>
 
-<div class="card">
-<h2>2GB</h2>
-<p>180 MT</p>
-<a href="https://wa.me/258851445655?text=Olá! Quero 2GB - 180MT">COMPRAR 2GB</a>
-</div>
-
-<div class="card">
-<h2>5GB</h2>
-<p>400 MT</p>
-<a href="https://wa.me/258851445655?text=Olá! Quero 5GB - 400MT">COMPRAR 5GB</a>
-</div>
-
-<div class="card">
-<h2>10GB</h2>
-<p>750 MT</p>
-<a href="https://wa.me/258851445655?text=Olá! Quero 10GB - 750MT">COMPRAR 10GB</a>
-</div>
-
-<footer>Venda Fácil © 2026 - Matola, Moçambique<br>MB rápido e confiável</footer>
+<p class="footer">Escolhe o pacote e clica SMS ou WhatsApp<br>Pagamento via M-Pesa / e-Mola</p>
 
 <script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+const diario=[[400,10],[500,13],[600,15],[800,20],[1000,25],[1200,30],[1400,35],[1600,40],[1800,46],[2000,50],[2000,55],[2400,60],[2600,65],[2800,70],[3000,75],[3200,80],[3400,85],[3600,90],[3800,96],[4000,100],[4500,110],[4900,120],[5300,130],[5700,140],[6100,150],[6500,160],[6900,170],[7300,180],[7700,190],[8100,200],[8600,210],[9000,220],[9400,230],[9800,240],[10240,250]];
+const semanal=[["600MB",18,"7 dias"],["1.5GB",47,"7 dias"],["3.2GB",95,"7 dias"],["6.5GB",190,"7 dias"]];
+const mensal=[["3GB",95,"30 dias"],["6.2GB",190,"30 dias"],["16.2GB",470,"30 dias"],["32.5GB",960,"30 dias"],["49.8GB",1440,"30 dias"],["66.6GB",1920,"30 dias"],["100GB",2880,"30 dias"]];
+
+function card(nome,preco,validade){
+let msg=encodeURIComponent('Olá Venda Fácil, quero comprar '+nome+' por '+preco+'MT');
+return `<div class="card"><div><b>🌐 ${nome}</b><br><span>${preco}MT</span> <small>${validade}</small></div><div class="btns"><a class="sms" href="sms:+258851445655?body=${msg}">SMS</a><a class="wa" href="https://wa.me/258851445655?text=${msg}">WA</a></div></div>`;
 }
+let h=''; diario.forEach(p=>{h+=card(p[0]+'MB',p[1],'Diário')});
+document.getElementById('diario').innerHTML=h;
+h=''; semanal.forEach(p=>{h+=card(p[0],p[1],p[2])});
+document.getElementById('semanal').innerHTML=h;
+h=''; mensal.forEach(p=>{h+=card(p[0],p[1],p[2])});
+document.getElementById('mensal').innerHTML=h;
+
+function show(id,btn){
+['diario','semanal','mensal'].forEach(x=>document.getElementById(x).style.display=x==id?'block':'none');
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 </script>
 </body>
 </html>
