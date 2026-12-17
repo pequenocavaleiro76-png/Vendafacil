@@ -8,10 +8,12 @@
 body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}
 h1{text-align:center;color:#16a34a}
 .card{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-h2{color:#111;margin:0 0 10px}
-.pacote{display:flex;justify-content:space-between;padding:10px;border:1px solid #ddd;border-radius:8px;margin:5px 0;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:12px;border:1px solid #16a34a;background:#fff;color:#16a34a;border-radius:10px;font-weight:bold;font-size:15px}
+.tab.ativo{background:#16a34a;color:#fff}
+.pacote{display:flex;justify-content:space-between;padding:11px;border:1px solid #ddd;border-radius:8px;margin:5px 0;cursor:pointer}
 .pacote.sel{background:#dcfce7;border-color:#16a34a;font-weight:bold}
-button{width:100%;background:#16a34a;color:#fff;border:0;padding:14px;border-radius:10px;font-size:17px;font-weight:bold}
+button.comprar{width:100%;background:#16a34a;color:#fff;border:0;padding:14px;border-radius:10px;font-size:17px;font-weight:bold}
 input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
 .paga{background:#fef9c3;padding:12px;border-radius:8px;margin:10px 0;text-align:center;font-weight:bold}
 </style>
@@ -22,6 +24,11 @@ input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8
 
 <div class="card">
 <h2>1. Escolhe o pacote</h2>
+<div class="tabs">
+<button class="tab ativo" id="tabD" onclick="mostrar('Diario')">🌐 DIÁRIO</button>
+<button class="tab" id="tabS" onclick="mostrar('Semanal')">📦 SEMANAL<br><small>7 dias</small></button>
+<button class="tab" id="tabM" onclick="mostrar('Mensal')">📦 MENSAL<br><small>30 dias</small></button>
+</div>
 <div id="lista"></div>
 </div>
 
@@ -37,27 +44,37 @@ e-Mola: 875810690<br>
 <input id="pagou" placeholder="Ex: 841234567" type="tel">
 <label>Número para receber MB:</label>
 <input id="recebe" placeholder="Ex: 841234567" type="tel">
-<button onclick="enviar()">JÁ PAGUEI ✅</button>
+<button class="comprar" onclick="enviar()">JÁ PAGUEI ✅</button>
 <p id="msg" style="text-align:center"></p>
 </div>
 
 <script>
 const PRECOS = {"400MB Diario":10,"560MB Diario":14,"600MB Diario":15,"800MB Diario":20,"920MB Diario":23,"1024MB Diario":25,"1250MB Diario":30,"1400MB Diario":35,"1630MB Diario":40,"1800MB Diario":46,"2048MB Diario":50,"2200MB Diario":55,"2400MB Diario":60,"2600MB Diario":65,"2800MB Diario":70,"3072MB Diario":75,"3200MB Diario":80,"3400MB Diario":85,"3600MB Diario":90,"3800MB Diario":96,"4096MB Diario":100,"4500MB Diario":110,"5120MB Diario":125,"5300MB Diario":130,"5700MB Diario":140,"6140MB Diario":150,"6500MB Diario":160,"6900MB Diario":170,"7300MB Diario":180,"7700MB Diario":190,"8200MB Diario":200,"8600MB Diario":210,"9000MB Diario":220,"9430MB Diario":230,"9800MB Diario":240,"10240MB Diario":250,"600MB Semanal":18,"1.5GB Semanal":47,"3.2GB Semanal":95,"6.5GB Semanal":190,"3GB Mensal":95,"6.2GB Mensal":190,"16.2GB Mensal":470,"32.5GB Mensal":960,"49.8GB Mensal":1440,"66.6GB Mensal":1920,"100GB Mensal":2880};
-let escolhido = "";
-const lista = document.getElementById("lista");
-for(let k in PRECOS){
-  let d = document.createElement("div");
-  d.className="pacote";
-  d.innerHTML=`<span>${k}</span><b>${PRECOS[k]} MT</b>`;
-  d.onclick=()=>{
-    document.querySelectorAll(".pacote").forEach(e=>e.classList.remove("sel"));
-    d.classList.add("sel");
-    escolhido=k;
-    document.getElementById("valor").innerText=PRECOS[k];
-    document.getElementById("pacoteSel").innerText="Pacote: "+k;
-  };
-  lista.appendChild(d);
+let escolhido="";
+let tipo="Diario";
+function mostrar(t){
+  tipo=t;
+  document.getElementById("tabD").classList.toggle("ativo",t==="Diario");
+  document.getElementById("tabS").classList.toggle("ativo",t==="Semanal");
+  document.getElementById("tabM").classList.toggle("ativo",t==="Mensal");
+  const lista=document.getElementById("lista");
+  lista.innerHTML="";
+  for(let k in PRECOS){
+    if(!k.includes(t)) continue;
+    let d=document.createElement("div");
+    d.className="pacote";
+    d.innerHTML=`<span>${k.replace(" "+t,"")}</span><b>${PRECOS[k]} MT</b>`;
+    d.onclick=()=>{
+      document.querySelectorAll(".pacote").forEach(e=>e.classList.remove("sel"));
+      d.classList.add("sel");
+      escolhido=k;
+      document.getElementById("valor").innerText=PRECOS[k];
+      document.getElementById("pacoteSel").innerText="Pacote: "+k;
+    };
+    lista.appendChild(d);
+  }
 }
+mostrar("Diario");
 async function enviar(){
   let pagou=document.getElementById("pagou").value.trim();
   let recebe=document.getElementById("recebe").value.trim();
@@ -67,7 +84,7 @@ async function enviar(){
   try{
     let r=await fetch("https://vendafacil-api1.onrender.com/api/criar-pedido",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({numero_pagou:pagou,numero_recebe:recebe,pacote:escolhido})});
     let j=await r.json();
-    document.getElementById("msg").innerText="✅ Pedido recebido! Paga "+PRECOS[escolhido]+" MT para 851445655 / 875810690 e aguarda confirmação. Vamos enviar "+escolhido+" para "+recebe;
+    document.getElementById("msg").innerText="✅ Pedido recebido! Paga "+PRECOS[escolhido]+" MT para 851445655 / 875810690 e aguarda. Vamos enviar "+escolhido+" para "+recebe;
   }catch(e){document.getElementById("msg").innerText="Erro de rede, tenta de novo";}
 }
 </script>
