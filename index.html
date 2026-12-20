@@ -5,131 +5,203 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Megas Barato - VendaFacil</title>
 <meta name="theme-color" content="#16a34a">
+<link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#f1f5f9;padding-bottom:110px}
-header{background:#16a34a;color:white;padding:18px;text-align:center;position:sticky;top:0;z-index:100}
-header h1{font-size:24px}
-.hero{background:white;margin:15px;border-radius:15px;padding:18px;text-align:center}
+body{background:#f1f5f9;padding-bottom:130px}
+body.dark{background:#111;color:#fff}
+body.dark .hero,body.dark table,body.dark .steps,body.dark .card{background:#222;color:#fff}
+body.dark td{border-color:#333}
+header{background:#16a34a;color:white;padding:15px;text-align:center;position:sticky;top:0;z-index:100}
+.topbar{display:flex;gap:8px;padding:10px 15px;background:white;position:sticky;top:57px;z-index:99}
+body.dark .topbar{background:#222}
+.topbar input{flex:1;padding:11px;border:1px solid #ddd;border-radius:10px}
+.topbar button{padding:11px;border:none;border-radius:10px;font-weight:bold}
+.promo{background:#ffcc00;color:#000;text-align:center;padding:10px;font-weight:bold;font-size:13px;margin:10px 15px;border-radius:10px}
+.hero{background:white;margin:10px 15px;border-radius:15px;padding:15px;text-align:center}
 .hero h2{color:#16a34a}
-.hero p{color:#555;font-size:14px;margin-top:5px}
-h2.sec{margin:20px 15px 8px;color:#16a34a;font-size:18px}
+.card{background:white;margin:10px 15px;border-radius:15px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.card b{font-size:14px}
+.card small{color:#888}
+h2.sec{margin:18px 15px 8px;color:#16a34a;font-size:17px}
 table{width:calc(100% - 30px);margin:0 15px 5px;background:white;border-collapse:collapse;border-radius:15px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-th{background:#16a34a;color:white;padding:12px;font-size:14px}
-td{padding:11px 8px;text-align:center;border-bottom:1px solid #eee;font-size:14px}
+th{background:#16a34a;color:white;padding:10px;font-size:13px}
+td{padding:10px 6px;text-align:center;border-bottom:1px solid #eee;font-size:13px}
 .price{color:#16a34a;font-weight:bold}
-td button{background:#16a34a;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}
+td button{border:none;padding:7px 8px;border-radius:8px;font-weight:bold;font-size:12px;margin:2px}
+.buy{background:#16a34a;color:white}.cart{background:#ffcc00}.fav{background:#eee}
+.fav.on{background:#ffcc00}
+.badge{background:#ff4444;color:white;font-size:10px;padding:2px 6px;border-radius:20px}
 .steps{background:white;margin:15px;border-radius:15px;padding:16px}
 .steps p{font-size:14px;color:#444;margin:5px 0}
 footer{text-align:center;color:#888;font-size:12px;padding:10px}
-.float{position:fixed;bottom:20px;right:15px;display:flex;flex-direction:column;gap:10px;z-index:9999}
-.float a{padding:13px 18px;border-radius:50px;color:white;text-decoration:none;font-weight:bold;font-size:14px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
-.wa{background:#25D366}.sms{background:#007bff}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center;padding:20px}
-#modal>div{background:white;width:100%;max-width:380px;border-radius:15px;padding:20px}
-#modal input,#modal select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
-#modal button{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;margin-top:8px;font-size:15px}
+.float{position:fixed;bottom:15px;right:15px;left:15px;display:flex;gap:8px;z-index:9999}
+.float a{flex:1;padding:13px;border-radius:50px;color:white;text-decoration:none;font-weight:bold;font-size:13px;text-align:center}
+.wa{background:#25D366}.sms{background:#007bff}.call{background:#333}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center;padding:20px}
+.modal>div{background:white;width:100%;max-width:380px;border-radius:15px;padding:20px;max-height:85vh;overflow:auto}
+.modal input,.modal select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px}
+.modal button{width:100%;padding:12px;border:none;border-radius:10px;font-weight:bold;margin-top:8px}
 </style>
 </head>
 <body>
 
-<header><h1>🔥 Megas Barato</h1><p>Internet rápida • Ativação em minutos</p></header>
+<header><h1>🔥 Megas Barato</h1><p>Funciona SEM DADOS • Pedido por SMS</p></header>
 
-<div class="hero"><h2>Escolhe o teu pacote</h2><p>Paga com e-Mola ou M-Pesa • Recebe por WhatsApp / SMS</p></div>
+<div class="topbar">
+<input id="pesquisa" placeholder="🔍 Pesquisa ex: 100MT, 1GB, 400MB..." oninput="filtrar()">
+<button onclick="toggleDark()">🌙</button>
+<button style="background:#16a34a;color:white" onclick="abrirCarrinho()">🛒 <span id="cartCount">0</span></button>
+</div>
 
-<!-- ===== PACOTES DIÁRIOS ===== -->
+<div class="promo">🔔 PROMOÇÃO: Hoje 10240MB só 250 MT! • Indica amigo e ganha desconto</div>
+
+<div class="hero">
+<h2>Escolhe o teu pacote</h2>
+<p id="saldoTxt">💰 Já gastaste: 0 MT • Pedidos: 0</p>
+<button style="background:#ffcc00;padding:10px 15px;border:none;border-radius:10px;font-weight:bold;margin-top:8px" onclick="indicar()">🎁 Indicar Amigo - Ganhar Desconto</button>
+<button style="background:#eee;padding:10px 15px;border:none;border-radius:10px;font-weight:bold;margin-top:8px" onclick="verHistorico()">📜 Ver Meu Histórico</button>
+</div>
+
+<div id="lista">
 <h2 class="sec">🌐 Megas - Diário</h2>
-<table>
-<tr><th>Pacote</th><th>Preço</th><th></th></tr>
-<tr><td>400MB</td><td class="price">10 MT</td><td><button onclick="abrir('400MB - 10 MT')">COMPRAR</button></td></tr>
-<tr><td>560MB</td><td class="price">14 MT</td><td><button onclick="abrir('560MB - 14 MT')">COMPRAR</button></td></tr>
-<tr><td>630MB</td><td class="price">15 MT</td><td><button onclick="abrir('630MB - 15 MT')">COMPRAR</button></td></tr>
-<tr><td>850MB</td><td class="price">20 MT</td><td><button onclick="abrir('850MB - 20 MT')">COMPRAR</button></td></tr>
-<tr><td>900MB</td><td class="price">21 MT</td><td><button onclick="abrir('900MB - 21 MT')">COMPRAR</button></td></tr>
-<tr><td>1024MB</td><td class="price">23 MT</td><td><button onclick="abrir('1024MB - 23 MT')">COMPRAR</button></td></tr>
-<tr><td>1250MB</td><td class="price">30 MT</td><td><button onclick="abrir('1250MB - 30 MT')">COMPRAR</button></td></tr>
-<tr><td>1400MB</td><td class="price">35 MT</td><td><button onclick="abrir('1400MB - 35 MT')">COMPRAR</button></td></tr>
-<tr><td>1700MB</td><td class="price">40 MT</td><td><button onclick="abrir('1700MB - 40 MT')">COMPRAR</button></td></tr>
-<tr><td>1800MB</td><td class="price">46 MT</td><td><button onclick="abrir('1800MB - 46 MT')">COMPRAR</button></td></tr>
-<tr><td>2040MB</td><td class="price">50 MT</td><td><button onclick="abrir('2040MB - 50 MT')">COMPRAR</button></td></tr>
-<tr><td>2600MB</td><td class="price">55 MT</td><td><button onclick="abrir('2600MB - 55 MT')">COMPRAR</button></td></tr>
-<tr><td>2850MB</td><td class="price">60 MT</td><td><button onclick="abrir('2850MB - 60 MT')">COMPRAR</button></td></tr>
-<tr><td>3300MB</td><td class="price">70 MT</td><td><button onclick="abrir('3300MB - 70 MT')">COMPRAR</button></td></tr>
-<tr><td>3500MB</td><td class="price">75 MT</td><td><button onclick="abrir('3500MB - 75 MT')">COMPRAR</button></td></tr>
-<tr><td>3900MB</td><td class="price">80 MT</td><td><button onclick="abrir('3900MB - 80 MT')">COMPRAR</button></td></tr>
-<tr><td>4700MB</td><td class="price">100 MT</td><td><button onclick="abrir('4700MB - 100 MT')">COMPRAR</button></td></tr>
-<tr><td>5120MB</td><td class="price">125 MT</td><td><button onclick="abrir('5120MB - 125 MT')">COMPRAR</button></td></tr>
-<tr><td>6150MB</td><td class="price">150 MT</td><td><button onclick="abrir('6150MB - 150 MT')">COMPRAR</button></td></tr>
-<tr><td>8200MB</td><td class="price">200 MT</td><td><button onclick="abrir('8200MB - 200 MT')">COMPRAR</button></td></tr>
-<tr><td>8600MB</td><td class="price">210 MT</td><td><button onclick="abrir('8600MB - 210 MT')">COMPRAR</button></td></tr>
-<tr><td>9020MB</td><td class="price">220 MT</td><td><button onclick="abrir('9020MB - 220 MT')">COMPRAR</button></td></tr>
-<tr><td>9430MB</td><td class="price">230 MT</td><td><button onclick="abrir('9430MB - 230 MT')">COMPRAR</button></td></tr>
-<tr><td>9800MB</td><td class="price">240 MT</td><td><button onclick="abrir('9800MB - 240 MT')">COMPRAR</button></td></tr>
-<tr><td>10240MB</td><td class="price">250 MT</td><td><button onclick="abrir('10240MB - 250 MT')">COMPRAR</button></td></tr>
+<table id="tabela">
+<tr><th>Pacote</th><th>Preço</th><th>Ação</th></tr>
+<!-- Para trocar preço, troca nos 2 lugares: na coluna e no onclick -->
+<tr data-nome="400MB 10"><td>400MB <br><span class="badge">MAIS VENDIDO</span></td><td class="price">10 MT</td><td><button class="buy" onclick="abrir('400MB - 10 MT',10)">COMPRAR</button><button class="cart" onclick="addCart('400MB - 10 MT',10)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'400MB')">★</button></td></tr>
+<tr data-nome="560MB 14"><td>560MB</td><td class="price">14 MT</td><td><button class="buy" onclick="abrir('560MB - 14 MT',14)">COMPRAR</button><button class="cart" onclick="addCart('560MB - 14 MT',14)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'560MB')">★</button></td></tr>
+<tr data-nome="630MB 15"><td>630MB</td><td class="price">15 MT</td><td><button class="buy" onclick="abrir('630MB - 15 MT',15)">COMPRAR</button><button class="cart" onclick="addCart('630MB - 15 MT',15)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'630MB')">★</button></td></tr>
+<tr data-nome="850MB 20"><td>850MB</td><td class="price">20 MT</td><td><button class="buy" onclick="abrir('850MB - 20 MT',20)">COMPRAR</button><button class="cart" onclick="addCart('850MB - 20 MT',20)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'850MB')">★</button></td></tr>
+<tr data-nome="900MB 21"><td>900MB</td><td class="price">21 MT</td><td><button class="buy" onclick="abrir('900MB - 21 MT',21)">COMPRAR</button><button class="cart" onclick="addCart('900MB - 21 MT',21)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'900MB')">★</button></td></tr>
+<tr data-nome="1024MB 23"><td>1024MB <br><span class="badge">MAIS VENDIDO</span></td><td class="price">23 MT</td><td><button class="buy" onclick="abrir('1024MB - 23 MT',23)">COMPRAR</button><button class="cart" onclick="addCart('1024MB - 23 MT',23)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'1024MB')">★</button></td></tr>
+<tr data-nome="1250MB 30"><td>1250MB</td><td class="price">30 MT</td><td><button class="buy" onclick="abrir('1250MB - 30 MT',30)">COMPRAR</button><button class="cart" onclick="addCart('1250MB - 30 MT',30)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'1250MB')">★</button></td></tr>
+<tr data-nome="1400MB 35"><td>1400MB</td><td class="price">35 MT</td><td><button class="buy" onclick="abrir('1400MB - 35 MT',35)">COMPRAR</button><button class="cart" onclick="addCart('1400MB - 35 MT',35)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'1400MB')">★</button></td></tr>
+<tr data-nome="1700MB 40"><td>1700MB</td><td class="price">40 MT</td><td><button class="buy" onclick="abrir('1700MB - 40 MT',40)">COMPRAR</button><button class="cart" onclick="addCart('1700MB - 40 MT',40)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'1700MB')">★</button></td></tr>
+<tr data-nome="1800MB 46"><td>1800MB</td><td class="price">46 MT</td><td><button class="buy" onclick="abrir('1800MB - 46 MT',46)">COMPRAR</button><button class="cart" onclick="addCart('1800MB - 46 MT',46)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'1800MB')">★</button></td></tr>
+<tr data-nome="2040MB 50"><td>2040MB</td><td class="price">50 MT</td><td><button class="buy" onclick="abrir('2040MB - 50 MT',50)">COMPRAR</button><button class="cart" onclick="addCart('2040MB - 50 MT',50)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'2040MB')">★</button></td></tr>
+<tr data-nome="2600MB 55"><td>2600MB</td><td class="price">55 MT</td><td><button class="buy" onclick="abrir('2600MB - 55 MT',55)">COMPRAR</button><button class="cart" onclick="addCart('2600MB - 55 MT',55)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'2600MB')">★</button></td></tr>
+<tr data-nome="2850MB 60"><td>2850MB</td><td class="price">60 MT</td><td><button class="buy" onclick="abrir('2850MB - 60 MT',60)">COMPRAR</button><button class="cart" onclick="addCart('2850MB - 60 MT',60)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'2850MB')">★</button></td></tr>
+<tr data-nome="3300MB 70"><td>3300MB</td><td class="price">70 MT</td><td><button class="buy" onclick="abrir('3300MB - 70 MT',70)">COMPRAR</button><button class="cart" onclick="addCart('3300MB - 70 MT',70)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'3300MB')">★</button></td></tr>
+<tr data-nome="3500MB 75"><td>3500MB</td><td class="price">75 MT</td><td><button class="buy" onclick="abrir('3500MB - 75 MT',75)">COMPRAR</button><button class="cart" onclick="addCart('3500MB - 75 MT',75)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'3500MB')">★</button></td></tr>
+<tr data-nome="3900MB 80"><td>3900MB</td><td class="price">80 MT</td><td><button class="buy" onclick="abrir('3900MB - 80 MT',80)">COMPRAR</button><button class="cart" onclick="addCart('3900MB - 80 MT',80)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'3900MB')">★</button></td></tr>
+<tr data-nome="4700MB 100"><td>4700MB</td><td class="price">100 MT</td><td><button class="buy" onclick="abrir('4700MB - 100 MT',100)">COMPRAR</button><button class="cart" onclick="addCart('4700MB - 100 MT',100)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'4700MB')">★</button></td></tr>
+<tr data-nome="5120MB 125"><td>5120MB</td><td class="price">125 MT</td><td><button class="buy" onclick="abrir('5120MB - 125 MT',125)">COMPRAR</button><button class="cart" onclick="addCart('5120MB - 125 MT',125)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'5120MB')">★</button></td></tr>
+<tr data-nome="6150MB 150"><td>6150MB</td><td class="price">150 MT</td><td><button class="buy" onclick="abrir('6150MB - 150 MT',150)">COMPRAR</button><button class="cart" onclick="addCart('6150MB - 150 MT',150)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'6150MB')">★</button></td></tr>
+<tr data-nome="8200MB 200"><td>8200MB</td><td class="price">200 MT</td><td><button class="buy" onclick="abrir('8200MB - 200 MT',200)">COMPRAR</button><button class="cart" onclick="addCart('8200MB - 200 MT',200)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'8200MB')">★</button></td></tr>
+<tr data-nome="8600MB 210"><td>8600MB</td><td class="price">210 MT</td><td><button class="buy" onclick="abrir('8600MB - 210 MT',210)">COMPRAR</button><button class="cart" onclick="addCart('8600MB - 210 MT',210)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'8600MB')">★</button></td></tr>
+<tr data-nome="9020MB 220"><td>9020MB</td><td class="price">220 MT</td><td><button class="buy" onclick="abrir('9020MB - 220 MT',220)">COMPRAR</button><button class="cart" onclick="addCart('9020MB - 220 MT',220)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'9020MB')">★</button></td></tr>
+<tr data-nome="9430MB 230"><td>9430MB</td><td class="price">230 MT</td><td><button class="buy" onclick="abrir('9430MB - 230 MT',230)">COMPRAR</button><button class="cart" onclick="addCart('9430MB - 230 MT',230)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'9430MB')">★</button></td></tr>
+<tr data-nome="9800MB 240"><td>9800MB</td><td class="price">240 MT</td><td><button class="buy" onclick="abrir('9800MB - 240 MT',240)">COMPRAR</button><button class="cart" onclick="addCart('9800MB - 240 MT',240)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'9800MB')">★</button></td></tr>
+<tr data-nome="10240MB 250"><td>10240MB</td><td class="price">250 MT</td><td><button class="buy" onclick="abrir('10240MB - 250 MT',250)">COMPRAR</button><button class="cart" onclick="addCart('10240MB - 250 MT',250)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'10240MB')">★</button></td></tr>
 </table>
 
-<!-- ===== PACOTE SEMANAL ===== -->
-<h2 class="sec">📦 Pacote Semanal - Válido 7 dias</h2>
+<h2 class="sec">📦 Semanal - 7 dias</h2>
 <table>
-<tr><th>Pacote</th><th>Preço</th><th></th></tr>
-<tr><td>600MB</td><td class="price">18 MT</td><td><button onclick="abrir('Semanal 600MB - 18 MT')">COMPRAR</button></td></tr>
-<tr><td>1.5GB</td><td class="price">47 MT</td><td><button onclick="abrir('Semanal 1.5GB - 47 MT')">COMPRAR</button></td></tr>
-<tr><td>3.2GB</td><td class="price">95 MT</td><td><button onclick="abrir('Semanal 3.2GB - 95 MT')">COMPRAR</button></td></tr>
-<tr><td>6.5GB</td><td class="price">190 MT</td><td><button onclick="abrir('Semanal 6.5GB - 190 MT')">COMPRAR</button></td></tr>
+<tr><th>Pacote</th><th>Preço</th><th>Ação</th></tr>
+<tr data-nome="600MB 18 semanal"><td>600MB</td><td class="price">18 MT</td><td><button class="buy" onclick="abrir('Semanal 600MB - 18 MT',18)">COMPRAR</button><button class="cart" onclick="addCart('Semanal 600MB - 18 MT',18)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Sem600')">★</button></td></tr>
+<tr data-nome="1.5GB 47 semanal"><td>1.5GB</td><td class="price">47 MT</td><td><button class="buy" onclick="abrir('Semanal 1.5GB - 47 MT',47)">COMPRAR</button><button class="cart" onclick="addCart('Semanal 1.5GB - 47 MT',47)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Sem1.5')">★</button></td></tr>
+<tr data-nome="3.2GB 95 semanal"><td>3.2GB</td><td class="price">95 MT</td><td><button class="buy" onclick="abrir('Semanal 3.2GB - 95 MT',95)">COMPRAR</button><button class="cart" onclick="addCart('Semanal 3.2GB - 95 MT',95)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Sem3.2')">★</button></td></tr>
+<tr data-nome="6.5GB 190 semanal"><td>6.5GB</td><td class="price">190 MT</td><td><button class="buy" onclick="abrir('Semanal 6.5GB - 190 MT',190)">COMPRAR</button><button class="cart" onclick="addCart('Semanal 6.5GB - 190 MT',190)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Sem6.5')">★</button></td></tr>
 </table>
 
-<!-- ===== PACOTE MENSAL ===== -->
-<h2 class="sec">📦 Pacote Mensal - Válido 30 dias</h2>
+<h2 class="sec">📦 Mensal - 30 dias</h2>
 <table>
-<tr><th>Pacote</th><th>Preço</th><th></th></tr>
-<tr><td>3GB</td><td class="price">95 MT</td><td><button onclick="abrir('Mensal 3GB - 95 MT')">COMPRAR</button></td></tr>
-<tr><td>6.2GB</td><td class="price">190 MT</td><td><button onclick="abrir('Mensal 6.2GB - 190 MT')">COMPRAR</button></td></tr>
-<tr><td>16.2GB</td><td class="price">470 MT</td><td><button onclick="abrir('Mensal 16.2GB - 470 MT')">COMPRAR</button></td></tr>
-<tr><td>32.5GB</td><td class="price">960 MT</td><td><button onclick="abrir('Mensal 32.5GB - 960 MT')">COMPRAR</button></td></tr>
-<tr><td>49.8GB</td><td class="price">1440 MT</td><td><button onclick="abrir('Mensal 49.8GB - 1440 MT')">COMPRAR</button></td></tr>
-<tr><td>66.6GB</td><td class="price">1920 MT</td><td><button onclick="abrir('Mensal 66.6GB - 1920 MT')">COMPRAR</button></td></tr>
-<tr><td>100GB</td><td class="price">2880 MT</td><td><button onclick="abrir('Mensal 100GB - 2880 MT')">COMPRAR</button></td></tr>
+<tr><th>Pacote</th><th>Preço</th><th>Ação</th></tr>
+<tr data-nome="3GB 95 mensal"><td>3GB <br><span class="badge">MAIS VENDIDO</span></td><td class="price">95 MT</td><td><button class="buy" onclick="abrir('Mensal 3GB - 95 MT',95)">COMPRAR</button><button class="cart" onclick="addCart('Mensal 3GB - 95 MT',95)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Men3')">★</button></td></tr>
+<tr data-nome="6.2GB 190 mensal"><td>6.2GB</td><td class="price">190 MT</td><td><button class="buy" onclick="abrir('Mensal 6.2GB - 190 MT',190)">COMPRAR</button><button class="cart" onclick="addCart('Mensal 6.2GB - 190 MT',190)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Men6.2')">★</button></td></tr>
+<tr data-nome="16.2GB 470 mensal"><td>16.2GB</td><td class="price">470 MT</td><td><button class="buy" onclick="abrir('Mensal 16.2GB - 470 MT',470)">COMPRAR</button><button class="cart" onclick="addCart('Mensal 16.2GB - 470 MT',470)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Men16')">★</button></td></tr>
+<tr data-nome="32.5GB 960 mensal"><td>32.5GB</td><td class="price">960 MT</td><td><button class="buy" onclick="abrir('Mensal 32.5GB - 960 MT',960)">COMPRAR</button><button class="cart" onclick="addCart('Mensal 32.5GB - 960 MT',960)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Men32')">★</button></td></tr>
+<tr data-nome="49.8GB 1440 mensal"><td>49.8GB</td><td class="price">1440 MT</td><td><button class="buy" onclick="abrir('Mensal 49.8GB - 1440 MT',1440)">COMPRAR</button><button class="cart" onclick="addCart('Mensal 49.8GB - 1440 MT',1440)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Men49')">★</button></td></tr>
+<tr data-nome="66.6GB 1920 mensal"><td>66.6GB</td><td class="price">1920 MT</td><td><button class="buy" onclick="abrir('Mensal 66.6GB - 1920 MT',1920)">COMPRAR</button><button class="cart" onclick="addCart('Mensal 66.6GB - 1920 MT',1920)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Men66')">★</button></td></tr>
+<tr data-nome="100GB 2880 mensal"><td>100GB</td><td class="price">2880 MT</td><td><button class="buy" onclick="abrir('Mensal 100GB - 2880 MT',2880)">COMPRAR</button><button class="cart" onclick="addCart('Mensal 100GB - 2880 MT',2880)">+ 🛒</button><button class="fav" onclick="toggleFav(this,'Men100')">★</button></td></tr>
 </table>
+</div>
 
 <div class="steps">
-<h3>Como funciona:</h3>
-<p>1️⃣ Escolhe o pacote e clica COMPRAR</p>
-<p>2️⃣ Escreve teu número e escolhe pagamento</p>
-<p>3️⃣ Envia no WhatsApp e ativa em minutos</p>
+<h3>Como funciona SEM DADOS:</h3>
+<p>1️⃣ Pesquisa ou escolhe pacote</p>
+<p>2️⃣ Clica COMPRAR ou + 🛒 para juntar vários</p>
+<p>3️⃣ Envia por SMS - não precisa internet</p>
 </div>
 
 <footer>VendaFacil • 85 144 5655 • Maputo</footer>
 
 <div class="float">
-<a class="wa" href="https://wa.me/258851445655?text=Ol%C3%A1!%20Quero%20comprar%20megas">💬 WhatsApp</a>
 <a class="sms" href="sms:+258851445655?body=Ol%C3%A1!%20Quero%20comprar%20megas">📩 SMS</a>
+<a class="wa" href="https://wa.me/258851445655?text=Ol%C3%A1!%20Quero%20comprar%20megas">💬 WhatsApp</a>
+<a class="call" href="tel:+258851445655">📞 Ligar</a>
 </div>
 
-<div id="modal"><div>
+<!-- MODAL COMPRAR -->
+<div id="modal" class="modal"><div>
 <h3 id="mTitulo">Comprar</h3>
 <input id="numero" placeholder="Teu número Ex: 84 123 4567" type="tel">
 <select id="pagamento"><option value="e-Mola">e-Mola</option><option value="M-Pesa">M-Pesa</option></select>
-<button style="background:#25D366;color:white" onclick="enviarWhats()">Enviar no WhatsApp</button>
-<button style="background:#007bff;color:white" onclick="enviarSms()">Enviar por SMS</button>
+<button style="background:#007bff;color:white" onclick="enviarSms()">📩 ENVIAR POR SMS</button>
+<button style="background:#25D366;color:white" onclick="enviarWhats()">Enviar WhatsApp</button>
 <button style="background:#eee" onclick="fechar()">Cancelar</button>
 </div></div>
 
+<!-- MODAL CARRINHO -->
+<div id="modalCart" class="modal"><div>
+<h3>🛒 Meu Carrinho</h3>
+<div id="cartList"></div>
+<p id="cartTotal" style="font-weight:bold;margin-top:10px"></p>
+<input id="numero2" placeholder="Teu número" type="tel">
+<select id="pagamento2"><option value="e-Mola">e-Mola</option><option value="M-Pesa">M-Pesa</option></select>
+<button style="background:#007bff;color:white" onclick="enviarCartSms()">📩 Enviar Carrinho por SMS</button>
+<button style="background:#eee" onclick="fecharCart()">Fechar</button>
+<button style="background:#ff4444;color:white" onclick="limparCart()">Limpar Carrinho</button>
+</div></div>
+
+<!-- MODAL HISTORICO -->
+<div id="modalHist" class="modal"><div>
+<h3>📜 Meu Histórico</h3>
+<div id="histList"></div>
+<button style="background:#eee" onclick="document.getElementById('modalHist').style.display='none'">Fechar</button>
+</div></div>
+
 <script>
-let sel="";
-function abrir(p){sel=p;document.getElementById('mTitulo').innerText=p;document.getElementById('modal').style.display='flex'}
+let sel="",selPreco=0,cart=[];
+let favs=JSON.parse(localStorage.getItem('favs')||'[]');
+let hist=JSON.parse(localStorage.getItem('hist')||'[]');
+function atualizarSaldo(){
+let total=hist.reduce((s,h)=>s+h.preco,0);
+document.getElementById('saldoTxt').innerText=`💰 Já gastaste: ${total} MT • Pedidos: ${hist.length} • Favoritos: ${favs.length}`;
+}
+atualizarSaldo();
+function filtrar(){
+let q=document.getElementById('pesquisa').value.toLowerCase();
+document.querySelectorAll('tr[data-nome]').forEach(tr=>{
+tr.style.display=tr.dataset.nome.toLowerCase().includes(q)?'':'none';
+});
+}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('dark',document.body.classList.contains('dark'))}
+if(localStorage.getItem('dark')=='true')document.body.classList.add('dark');
+function toggleFav(btn,id){
+if(favs.includes(id)){favs=favs.filter(f=>f!==id);btn.classList.remove('on')}else{favs.push(id);btn.classList.add('on');alert('⭐ Guardado nos favoritos!')}
+localStorage.setItem('favs',JSON.stringify(favs));atualizarSaldo();
+}
+function abrir(p,preco){sel=p;selPreco=preco;document.getElementById('mTitulo').innerText=p;document.getElementById('modal').style.display='flex'}
 function fechar(){document.getElementById('modal').style.display='none'}
-function enviarWhats(){
-let n=document.getElementById('numero').value;
-let pag=document.getElementById('pagamento').value;
-let msg=`Olá! Quero comprar: ${sel}%0AMeu número: ${n}%0APagamento: ${pag}`;
-window.open(`https://wa.me/258851445655?text=${msg}`,'_blank');
-}
+function salvarHist(p,preco){hist.push({p,preco,data:new Date().toLocaleDateString()});localStorage.setItem('hist',JSON.stringify(hist));atualizarSaldo()}
 function enviarSms(){
-let n=document.getElementById('numero').value;
-let pag=document.getElementById('pagamento').value;
-let msg=`Olá! Quero comprar: ${sel} Meu número: ${n} Pagamento: ${pag}`;
-window.location.href=`sms:+258851445655?body=${encodeURIComponent(msg)}`;
+let n=document.getElementById('numero').value;let pag=document.getElementById('pagamento').value;
+if(!n){alert('Escreve teu número');return}
+salvarHist(sel,selPreco);
+window.location.href=`sms:+258851445655?body=${encodeURIComponent(`Olá! Quero comprar: ${sel} Meu número: ${n} Pagamento: ${pag}`)}`;
 }
-</script>
-</body>
-</html>
+function enviarWhats(){
+let n=document.getElementById('numero').value;let pag=document.getElementById('pagamento').value;
+salvarHist(sel,selPreco);
+window.open(`https://wa.me/258851445655?text=${encodeURIComponent(`Olá! Quero comprar: ${sel} Meu número: ${n} Pagamento: ${pag}`)}`,'_blank');
+}
+function addCart(nome,preco){cart.push({nome,preco});document.getElementById('cartCount').innerText=cart.length;alert('🛒 Adicionado! Total: '+cart.length)}
+function abrirCarrinho(){
+let html=cart.length?cart.map((c,i)=>`<p>${i+1}. ${c.nome} - ${c.preco} MT</p>`).join(''):'<p>Carrinho vazio</p>';
+document.getElementById('cartList').innerHTML=html;
+let total=cart.reduce((s,c)=>s+c.preco,0);
+document.getElementById('cartTotal').innerText='Total: '+total+' MT';
+document.getElementById('modalCart').style.display='flex';
+}
+function fech
