@@ -1,1 +1,135 @@
-<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VendaFacil</title><style>body{font-family:Arial;background:#f2f2f2;margin:0;padding:15px}h1{text-align:center;color:#16a34a}.card{background:#fff;border-radius:12px;padding:15px;margin-bottom:15px}.tabs{display:flex;gap:8px}.tab{flex:1;padding:12px;border:1px solid #16a34a;background:#fff;color:#16a34a;border-radius:10px;font-weight:bold}.tab.ativo{background:#16a34a;color:#fff}.pacote{display:flex;justify-content:space-between;padding:11px;border:1px solid #ddd;border-radius:8px;margin:5px 0}.pacote.sel{background:#dcfce7;border-color:#16a34a;font-weight:bold}button.comprar{width:100%;background:#16a34a;color:#fff;border:0;padding:14px;border-radius:10px;font-size:17px;font-weight:bold}input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}.paga{background:#fef9c3;padding:12px;border-radius:8px;margin:10px 0;text-align:center;font-weight:bold}</style></head><body><h1>🌐 VendaFacil</h1><p style="text-align:center">MB Barato</p><div class="card"><h2>1. Escolhe o pacote</h2><div class="tabs"><button class="tab ativo" id="tabD" onclick="mostrar('Diario')">DIÁRIO</button><button class="tab" id="tabS" onclick="mostrar('Semanal')">SEMANAL</button><button class="tab" id="tabM" onclick="mostrar('Mensal')">MENSAL</button></div><div id="lista"></div></div><div class="card"><h2>2. Paga</h2><div class="paga">Paga <span id="valor">-</span> MT para:<br>M-Pesa: 851445655<br>e-Mola: 875810690<br><small id="pacoteSel">Escolhe um pacote</small></div><label>Número que pagou:</label><input id="pagou" type="tel" placeholder="Ex: 841234567"><label>Número para receber MB:</label><input id="recebe" type="tel" placeholder="Ex: 841234567"><button class="comprar" onclick="enviar()">JÁ PAGUEI ✅</button><p id="msg" style="text-align:center"></p></div><script>const D="400MB Diario:10,560MB Diario:14,600MB Diario:15,800MB Diario:20,920MB Diario:23,1024MB Diario:25,1250MB Diario:30,1400MB Diario:35,1630MB Diario:40,1800MB Diario:46,2048MB Diario:50,2200MB Diario:55,2400MB Diario:60,2600MB Diario:65,2800MB Diario:70,3072MB Diario:75,3200MB Diario:80,3400MB Diario:85,3600MB Diario:90,3800MB Diario:96,4096MB Diario:100,4500MB Diario:110,5120MB Diario:125,5300MB Diario:130,5700MB Diario:140,6140MB Diario:150,6500MB Diario:160,6900MB Diario:170,7300MB Diario:180,7700MB Diario:190,8200MB Diario:200,8600MB Diario:210,9000MB Diario:220,9430MB Diario:230,9800MB Diario:240,10240MB Diario:250,600MB Semanal:18,1.5GB Semanal:47,3.2GB Semanal:95,6.5GB Semanal:190,3GB Mensal:95,6.2GB Mensal:190,16.2GB Mensal:470,32.5GB Mensal:960,49.8GB Mensal:1440,66.6GB Mensal:1920,100GB Mensal:2880";const PRECOS={};D.split(",").forEach(x=>{let i=x.lastIndexOf(":");PRECOS[x.slice(0,i)]=Number(x.slice(i+1))});let escolhido="",tipo="Diario";function mostrar(t){tipo=t;document.getElementById("tabD").classList.toggle("ativo",t==="Diario");document.getElementById("tabS").classList.toggle("ativo",t==="Semanal");document.getElementById("tabM").classList.toggle("ativo",t==="Mensal");let l=document.getElementById("lista");l.innerHTML="";for(let k in PRECOS){if(!k.includes(t))continue;let d=document.createElement("div");d.className="pacote";d.innerHTML="<span>"+k.replace(" "+t,"")+"</span><b>"+PRECOS[k]+" MT</b>";d.onclick=()=>{document.querySelectorAll(".pacote").forEach(e=>e.classList.remove("sel"));d.classList.add("sel");escolhido=k;document.getElementById("valor").innerText=PRECOS[k];document.getElementById("pacoteSel").innerText="Pacote: "+k};l.appendChild(d)}}mostrar("Diario");async function enviar(){let pagou=document.getElementById("pagou").value.trim(),recebe=document.getElementById("recebe").value.trim();if(!escolhido){alert("Escolhe um pacote!");return}if(pagou.length<9||recebe.length<9){alert("Escreve os 2 números!");return}document.getElementById("msg").innerText="A enviar...";try{let r=await fetch("https://vendafacil-api1.onrender.com/api/pedido",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({numero_pagou:pagou,numero_recebe:recebe,pacote:escolhido,preco:PRECOS[escolhido]})});document.getElementById("msg").innerText="✅ Pedido recebido! Paga "+PRECOS[escolhido]+" MT para 851445655 / 875810690 e aguarda. Vamos enviar "+escolhido+" para "+recebe}catch(e){document.getElementById("msg").innerText="Erro de rede, tenta de novo"}}</script></body></html>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Megas Barato - VendaFacil</title>
+<meta name="theme-color" content="#16a34a">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f1f5f9;padding-bottom:110px}
+header{background:#16a34a;color:white;padding:18px;text-align:center;position:sticky;top:0;z-index:100}
+header h1{font-size:24px}
+.hero{background:white;margin:15px;border-radius:15px;padding:18px;text-align:center}
+.hero h2{color:#16a34a}
+.hero p{color:#555;font-size:14px;margin-top:5px}
+h2.sec{margin:20px 15px 8px;color:#16a34a;font-size:18px}
+table{width:calc(100% - 30px);margin:0 15px 5px;background:white;border-collapse:collapse;border-radius:15px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+th{background:#16a34a;color:white;padding:12px;font-size:14px}
+td{padding:11px 8px;text-align:center;border-bottom:1px solid #eee;font-size:14px}
+.price{color:#16a34a;font-weight:bold}
+td button{background:#16a34a;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold}
+.steps{background:white;margin:15px;border-radius:15px;padding:16px}
+.steps p{font-size:14px;color:#444;margin:5px 0}
+footer{text-align:center;color:#888;font-size:12px;padding:10px}
+.float{position:fixed;bottom:20px;right:15px;display:flex;flex-direction:column;gap:10px;z-index:9999}
+.float a{padding:13px 18px;border-radius:50px;color:white;text-decoration:none;font-weight:bold;font-size:14px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.wa{background:#25D366}.sms{background:#007bff}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10000;align-items:center;justify-content:center;padding:20px}
+#modal>div{background:white;width:100%;max-width:380px;border-radius:15px;padding:20px}
+#modal input,#modal select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+#modal button{width:100%;padding:13px;border:none;border-radius:10px;font-weight:bold;margin-top:8px;font-size:15px}
+</style>
+</head>
+<body>
+
+<header><h1>🔥 Megas Barato</h1><p>Internet rápida • Ativação em minutos</p></header>
+
+<div class="hero"><h2>Escolhe o teu pacote</h2><p>Paga com e-Mola ou M-Pesa • Recebe por WhatsApp / SMS</p></div>
+
+<!-- ===== PACOTES DIÁRIOS ===== -->
+<h2 class="sec">🌐 Megas - Diário</h2>
+<table>
+<tr><th>Pacote</th><th>Preço</th><th></th></tr>
+<tr><td>400MB</td><td class="price">10 MT</td><td><button onclick="abrir('400MB - 10 MT')">COMPRAR</button></td></tr>
+<tr><td>560MB</td><td class="price">14 MT</td><td><button onclick="abrir('560MB - 14 MT')">COMPRAR</button></td></tr>
+<tr><td>630MB</td><td class="price">15 MT</td><td><button onclick="abrir('630MB - 15 MT')">COMPRAR</button></td></tr>
+<tr><td>850MB</td><td class="price">20 MT</td><td><button onclick="abrir('850MB - 20 MT')">COMPRAR</button></td></tr>
+<tr><td>900MB</td><td class="price">21 MT</td><td><button onclick="abrir('900MB - 21 MT')">COMPRAR</button></td></tr>
+<tr><td>1024MB</td><td class="price">23 MT</td><td><button onclick="abrir('1024MB - 23 MT')">COMPRAR</button></td></tr>
+<tr><td>1250MB</td><td class="price">30 MT</td><td><button onclick="abrir('1250MB - 30 MT')">COMPRAR</button></td></tr>
+<tr><td>1400MB</td><td class="price">35 MT</td><td><button onclick="abrir('1400MB - 35 MT')">COMPRAR</button></td></tr>
+<tr><td>1700MB</td><td class="price">40 MT</td><td><button onclick="abrir('1700MB - 40 MT')">COMPRAR</button></td></tr>
+<tr><td>1800MB</td><td class="price">46 MT</td><td><button onclick="abrir('1800MB - 46 MT')">COMPRAR</button></td></tr>
+<tr><td>2040MB</td><td class="price">50 MT</td><td><button onclick="abrir('2040MB - 50 MT')">COMPRAR</button></td></tr>
+<tr><td>2600MB</td><td class="price">55 MT</td><td><button onclick="abrir('2600MB - 55 MT')">COMPRAR</button></td></tr>
+<tr><td>2850MB</td><td class="price">60 MT</td><td><button onclick="abrir('2850MB - 60 MT')">COMPRAR</button></td></tr>
+<tr><td>3300MB</td><td class="price">70 MT</td><td><button onclick="abrir('3300MB - 70 MT')">COMPRAR</button></td></tr>
+<tr><td>3500MB</td><td class="price">75 MT</td><td><button onclick="abrir('3500MB - 75 MT')">COMPRAR</button></td></tr>
+<tr><td>3900MB</td><td class="price">80 MT</td><td><button onclick="abrir('3900MB - 80 MT')">COMPRAR</button></td></tr>
+<tr><td>4700MB</td><td class="price">100 MT</td><td><button onclick="abrir('4700MB - 100 MT')">COMPRAR</button></td></tr>
+<tr><td>5120MB</td><td class="price">125 MT</td><td><button onclick="abrir('5120MB - 125 MT')">COMPRAR</button></td></tr>
+<tr><td>6150MB</td><td class="price">150 MT</td><td><button onclick="abrir('6150MB - 150 MT')">COMPRAR</button></td></tr>
+<tr><td>8200MB</td><td class="price">200 MT</td><td><button onclick="abrir('8200MB - 200 MT')">COMPRAR</button></td></tr>
+<tr><td>8600MB</td><td class="price">210 MT</td><td><button onclick="abrir('8600MB - 210 MT')">COMPRAR</button></td></tr>
+<tr><td>9020MB</td><td class="price">220 MT</td><td><button onclick="abrir('9020MB - 220 MT')">COMPRAR</button></td></tr>
+<tr><td>9430MB</td><td class="price">230 MT</td><td><button onclick="abrir('9430MB - 230 MT')">COMPRAR</button></td></tr>
+<tr><td>9800MB</td><td class="price">240 MT</td><td><button onclick="abrir('9800MB - 240 MT')">COMPRAR</button></td></tr>
+<tr><td>10240MB</td><td class="price">250 MT</td><td><button onclick="abrir('10240MB - 250 MT')">COMPRAR</button></td></tr>
+</table>
+
+<!-- ===== PACOTE SEMANAL ===== -->
+<h2 class="sec">📦 Pacote Semanal - Válido 7 dias</h2>
+<table>
+<tr><th>Pacote</th><th>Preço</th><th></th></tr>
+<tr><td>600MB</td><td class="price">18 MT</td><td><button onclick="abrir('Semanal 600MB - 18 MT')">COMPRAR</button></td></tr>
+<tr><td>1.5GB</td><td class="price">47 MT</td><td><button onclick="abrir('Semanal 1.5GB - 47 MT')">COMPRAR</button></td></tr>
+<tr><td>3.2GB</td><td class="price">95 MT</td><td><button onclick="abrir('Semanal 3.2GB - 95 MT')">COMPRAR</button></td></tr>
+<tr><td>6.5GB</td><td class="price">190 MT</td><td><button onclick="abrir('Semanal 6.5GB - 190 MT')">COMPRAR</button></td></tr>
+</table>
+
+<!-- ===== PACOTE MENSAL ===== -->
+<h2 class="sec">📦 Pacote Mensal - Válido 30 dias</h2>
+<table>
+<tr><th>Pacote</th><th>Preço</th><th></th></tr>
+<tr><td>3GB</td><td class="price">95 MT</td><td><button onclick="abrir('Mensal 3GB - 95 MT')">COMPRAR</button></td></tr>
+<tr><td>6.2GB</td><td class="price">190 MT</td><td><button onclick="abrir('Mensal 6.2GB - 190 MT')">COMPRAR</button></td></tr>
+<tr><td>16.2GB</td><td class="price">470 MT</td><td><button onclick="abrir('Mensal 16.2GB - 470 MT')">COMPRAR</button></td></tr>
+<tr><td>32.5GB</td><td class="price">960 MT</td><td><button onclick="abrir('Mensal 32.5GB - 960 MT')">COMPRAR</button></td></tr>
+<tr><td>49.8GB</td><td class="price">1440 MT</td><td><button onclick="abrir('Mensal 49.8GB - 1440 MT')">COMPRAR</button></td></tr>
+<tr><td>66.6GB</td><td class="price">1920 MT</td><td><button onclick="abrir('Mensal 66.6GB - 1920 MT')">COMPRAR</button></td></tr>
+<tr><td>100GB</td><td class="price">2880 MT</td><td><button onclick="abrir('Mensal 100GB - 2880 MT')">COMPRAR</button></td></tr>
+</table>
+
+<div class="steps">
+<h3>Como funciona:</h3>
+<p>1️⃣ Escolhe o pacote e clica COMPRAR</p>
+<p>2️⃣ Escreve teu número e escolhe pagamento</p>
+<p>3️⃣ Envia no WhatsApp e ativa em minutos</p>
+</div>
+
+<footer>VendaFacil • 85 144 5655 • Maputo</footer>
+
+<div class="float">
+<a class="wa" href="https://wa.me/258851445655?text=Ol%C3%A1!%20Quero%20comprar%20megas">💬 WhatsApp</a>
+<a class="sms" href="sms:+258851445655?body=Ol%C3%A1!%20Quero%20comprar%20megas">📩 SMS</a>
+</div>
+
+<div id="modal"><div>
+<h3 id="mTitulo">Comprar</h3>
+<input id="numero" placeholder="Teu número Ex: 84 123 4567" type="tel">
+<select id="pagamento"><option value="e-Mola">e-Mola</option><option value="M-Pesa">M-Pesa</option></select>
+<button style="background:#25D366;color:white" onclick="enviarWhats()">Enviar no WhatsApp</button>
+<button style="background:#007bff;color:white" onclick="enviarSms()">Enviar por SMS</button>
+<button style="background:#eee" onclick="fechar()">Cancelar</button>
+</div></div>
+
+<script>
+let sel="";
+function abrir(p){sel=p;document.getElementById('mTitulo').innerText=p;document.getElementById('modal').style.display='flex'}
+function fechar(){document.getElementById('modal').style.display='none'}
+function enviarWhats(){
+let n=document.getElementById('numero').value;
+let pag=document.getElementById('pagamento').value;
+let msg=`Olá! Quero comprar: ${sel}%0AMeu número: ${n}%0APagamento: ${pag}`;
+window.open(`https://wa.me/258851445655?text=${msg}`,'_blank');
+}
+function enviarSms(){
+let n=document.getElementById('numero').value;
+let pag=document.getElementById('pagamento').value;
+let msg=`Olá! Quero comprar: ${sel} Meu número: ${n} Pagamento: ${pag}`;
+window.location.href=`sms:+258851445655?body=${encodeURIComponent(msg)}`;
+}
+</script>
+</body>
+</html>
